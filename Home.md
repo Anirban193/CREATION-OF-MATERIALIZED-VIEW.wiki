@@ -1,0 +1,1 @@
+Welcome to the CREATION-OF-MATERIALIZED-VIEW wiki!
