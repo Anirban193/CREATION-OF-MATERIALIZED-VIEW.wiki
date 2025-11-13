@@ -379,5 +379,108 @@ SQL> SELECT * FROM M_E_EMP;
 14 rows selected.
 
 
+SQL>  CREATE MATERIALIZED VIEW emp_mv1 BUILD IMMEDIATE REFRESH FORCE ON commit ENABLE QUERY REWRITE AS SELECT
+  2  deptno,SUM(sal) AS sal_by_dept FROM emp GROUP BY deptno;
+
+Materialized view created.
+
+SQL> select * from emp_mv1;
+
+    DEPTNO SAL_BY_DEPT
+---------- -----------
+        30        9400
+        10        8750
+        20       11075
+
+SQL> CREATE MATERIALIZED VIEW emp_mv2 BUILD IMMEDIATE REFRESH FORCE ON commit ENABLE QUERY REWRITE AS SELECT*
+  2  FROM EMP;
+
+Materialized view created.
+
+SQL> select * from emp;
+
+     EMPNO ENAME                          JOB              MGR HIREDATE         SAL       COMM     DEPTNO
+---------- ------------------------------ --------- ---------- --------- ---------- ---------- ----------
+      7369 SMITH                          CLERK           7902 17-DEC-80       1000                    20
+      7499 ALLENEX                        SALESMAN        7698 20-FEB-81       1600        300         30
+      7521 WARD                           SALESMAN        7698 22-FEB-81       1250        500         30
+      7566 JONES                          MANAGER         7839 02-APR-81       2975                    20
+      7654 MARTIN                         SALESMAN        7698 28-SEP-81       1250       1400         30
+      7698 BLAKE                          MANAGER         7839 01-MAY-81       2850                    30
+      7782 CLARK                          MANAGER         7839 09-JUN-81       2450                    10
+      7788 SCOTT                          ANALYST         7566 19-APR-87       3000                    20
+      7839 KING                           PRESIDENT            17-NOV-81       5000                    10
+      7844 TURNER                         SALESMAN        7698 08-SEP-81       1500          0         30
+      7876 ADAMS                          CLERK           7788 23-MAY-87       1100                    20
+      7900 JAMES                          CLERK           7698 03-DEC-81        950                    30
+      7902 FORD                           ANALYST         7566 03-DEC-81       3000                    20
+      7934 MILLER                         CLERK           7782 23-JAN-82       1300                    10
+
+14 rows selected.
+
+SQL> select * from emp_mv2;
+
+     EMPNO ENAME                          JOB              MGR HIREDATE         SAL       COMM     DEPTNO
+---------- ------------------------------ --------- ---------- --------- ---------- ---------- ----------
+      7369 SMITH                          CLERK           7902 17-DEC-80       1000                    20
+      7499 ALLENEX                        SALESMAN        7698 20-FEB-81       1600        300         30
+      7521 WARD                           SALESMAN        7698 22-FEB-81       1250        500         30
+      7566 JONES                          MANAGER         7839 02-APR-81       2975                    20
+      7654 MARTIN                         SALESMAN        7698 28-SEP-81       1250       1400         30
+      7698 BLAKE                          MANAGER         7839 01-MAY-81       2850                    30
+      7782 CLARK                          MANAGER         7839 09-JUN-81       2450                    10
+      7788 SCOTT                          ANALYST         7566 19-APR-87       3000                    20
+      7839 KING                           PRESIDENT            17-NOV-81       5000                    10
+      7844 TURNER                         SALESMAN        7698 08-SEP-81       1500          0         30
+      7876 ADAMS                          CLERK           7788 23-MAY-87       1100                    20
+      7900 JAMES                          CLERK           7698 03-DEC-81        950                    30
+      7902 FORD                           ANALYST         7566 03-DEC-81       3000                    20
+      7934 MILLER                         CLERK           7782 23-JAN-82       1300                    10
+
+14 rows selected.
+
+SQL> update emp_mv2 set ename='SMITH' where empno=7369;
+update emp_mv2 set ename='SMITH' where empno=7369
+       *
+ERROR at line 1:
+ORA-01732: data manipulation operation not legal on this view
+
+
+SQL>  update emp_mv2 set ename='SMITHEX' where empno=7369;
+ update emp_mv2 set ename='SMITHEX' where empno=7369
+        *
+ERROR at line 1:
+ORA-01732: data manipulation operation not legal on this view
+
+
+SQL>  update emp set ename='SMITHZ' where empno=7369;
+
+1 row updated.
+
+SQL> commit;
+
+Commit complete.
+
+SQL> select * from emp_mv2;
+
+     EMPNO ENAME                          JOB              MGR HIREDATE         SAL       COMM     DEPTNO
+---------- ------------------------------ --------- ---------- --------- ---------- ---------- ----------
+      7369 SMITHZ                         CLERK           7902 17-DEC-80       1000                    20
+      7499 ALLENEX                        SALESMAN        7698 20-FEB-81       1600        300         30
+      7521 WARD                           SALESMAN        7698 22-FEB-81       1250        500         30
+      7566 JONES                          MANAGER         7839 02-APR-81       2975                    20
+      7654 MARTIN                         SALESMAN        7698 28-SEP-81       1250       1400         30
+      7698 BLAKE                          MANAGER         7839 01-MAY-81       2850                    30
+      7782 CLARK                          MANAGER         7839 09-JUN-81       2450                    10
+      7788 SCOTT                          ANALYST         7566 19-APR-87       3000                    20
+      7839 KING                           PRESIDENT            17-NOV-81       5000                    10
+      7844 TURNER                         SALESMAN        7698 08-SEP-81       1500          0         30
+      7876 ADAMS                          CLERK           7788 23-MAY-87       1100                    20
+      7900 JAMES                          CLERK           7698 03-DEC-81        950                    30
+      7902 FORD                           ANALYST         7566 03-DEC-81       3000                    20
+      7934 MILLER                         CLERK           7782 23-JAN-82       1300                    10
+
+14 rows selected.
+
 
 
